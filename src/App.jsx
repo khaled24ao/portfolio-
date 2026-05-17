@@ -1,39 +1,77 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { motion, useScroll, useSpring, useInView } from 'framer-motion';
 
 /* ═══════ DATA ═══════ */
 const projects = [
-  { name:'Nexus Pro', desc:'Full-stack AI chat with real-time SSE streaming, multi-session management, JWT authentication, 3 themes, markdown export, response rating, and full-text search across all conversations.',
-    tech:['Python','Flask','Groq API','SQLite','JWT','SSE'], icon:'💬', color:'#00e5ff',
-    stats:{'Architecture':'MVC + Services','Auth':'JWT Secure','Streaming':'SSE Real-time'},
-    github:'https://github.com/khaled24ao/nexus-pro' },
-  { name:'SupportAI', desc:'RAG-powered document Q&A system. Upload PDF/TXT, ask questions in natural language. Vector embeddings via ChromaDB for semantic retrieval, LLM for contextual generation. 94% test coverage.',
-    tech:['Python','ChromaDB','LLaMA','Docker','RAG','pytest'], icon:'🔍', color:'#9945ff',
-    stats:{'Test Coverage':'94%','Vector DB':'ChromaDB','Upload':'PDF & TXT'},
-    github:'https://github.com/khaled24ao/support-ai' },
-  { name:'MeetingAI', desc:'Meeting intelligence — transforms audio recordings into actionable insights. Whisper transcription at 95%+ accuracy, then LLM extraction of summaries, action items with owners & deadlines.',
-    tech:['Python','Whisper','LLaMA 3.1','Audio Processing','Flask'], icon:'🎙️', color:'#ff2d87',
-    stats:{'Transcription':'95%+ Acc','Formats':'MP3 WAV M4A','Output':'Action Items'},
-    github:'https://github.com/khaled24ao/meeting-ai' },
-  { name:'CodeReviewAI', desc:'Automated code analysis supporting 7+ languages. Detects bugs, security vulnerabilities, performance issues. Quality scoring 1-10, line-by-line suggestions, OpenAPI documentation.',
-    tech:['Python','LLaMA 3.1','Swagger','REST API','Rate Limiting'], icon:'🛡️', color:'#00ffaa',
-    stats:{'Languages':'7+ Supported','Scoring':'1-10 Quality','Docs':'Swagger/OpenAPI'},
-    github:'https://github.com/khaled24ao/CodeReviewAI' },
+  {
+    name: 'Nexus Pro', desc: 'Full-stack AI chat with real-time SSE streaming, multi-session management, JWT authentication, 3 themes, markdown export, response rating, and full-text search across all conversations.',
+    tech: ['Python', 'Flask', 'Groq API', 'SQLite', 'JWT', 'SSE'], icon: '💬', color: '#00e5ff',
+    stats: { 'Architecture': 'MVC + Services', 'Auth': 'JWT Secure', 'Streaming': 'SSE Real-time' },
+    github: 'https://github.com/khaled24ao/nexus-pro'
+  },
+  {
+    name: 'SupportAI', desc: 'RAG-powered document Q&A system. Upload PDF/TXT, ask questions in natural language. Vector embeddings via ChromaDB for semantic retrieval, LLM for contextual generation. 94% test coverage.',
+    tech: ['Python', 'ChromaDB', 'LLaMA', 'Docker', 'RAG', 'pytest'], icon: '🔍', color: '#9945ff',
+    stats: { 'Test Coverage': '94%', 'Vector DB': 'ChromaDB', 'Upload': 'PDF & TXT' },
+    github: 'https://github.com/khaled24ao/support-ai'
+  },
+  {
+    name: 'MeetingAI', desc: 'Meeting intelligence — transforms audio recordings into actionable insights. Whisper transcription at 95%+ accuracy, then LLM extraction of summaries, action items with owners & deadlines.',
+    tech: ['Python', 'Whisper', 'LLaMA 3.1', 'Audio Processing', 'Flask'], icon: '🎙️', color: '#ff2d87',
+    stats: { 'Transcription': '95%+ Acc', 'Formats': 'MP3 WAV M4A', 'Output': 'Action Items' },
+    github: 'https://github.com/khaled24ao/meeting-ai'
+  },
+  {
+    name: 'CodeReviewAI', desc: 'Automated code analysis supporting 7+ languages. Detects bugs, security vulnerabilities, performance issues. Quality scoring 1-10, line-by-line suggestions, OpenAPI documentation.',
+    tech: ['Python', 'LLaMA 3.1', 'Swagger', 'REST API', 'Rate Limiting'], icon: '🛡️', color: '#00ffaa',
+    stats: { 'Languages': '7+ Supported', 'Scoring': '1-10 Quality', 'Docs': 'Swagger/OpenAPI' },
+    github: 'https://github.com/khaled24ao/CodeReviewAI'
+  },
+  {
+    name: 'FlowPilot', desc: 'AI-powered browser automation agent. Uses Playwright for real browser control and Groq LLMs for structured reasoning to execute complex web workflows autonomously with live streaming.',
+    tech: ['Python', 'FastAPI', 'Playwright', 'Groq', 'React'], icon: '🤖', color: '#ff6b35',
+    stats: { 'Engine': 'Playwright', 'Reasoning': 'Structured AI', 'Execution': 'Real-time' },
+    github: 'https://github.com/khaled24ao/FlowPilot'
+  },
+  {
+    name: 'MultiAgent Research', desc: 'Multi-agent AI research system with 4 specialist agents (Researcher, Analyst, Writer, Reviewer) that collaborate to automatically generate structured reports on any topic.',
+    tech: ['Python', 'Multi-Agent', 'AI Orchestration', 'Groq', 'Web Search'], icon: '🔬', color: '#7b68ee',
+    stats: { 'Agents': '4 Specialists', 'Pipeline': 'Research → Report', 'Output': 'Structured' },
+    github: 'https://github.com/khaled24ao/multi-agent-research'
+  },
+  {
+    name: 'MCP Server', desc: 'Production-ready MCP Server with 6 AI-powered tools (web search, file manager, code runner) compatible with Claude Desktop and any MCP client.',
+    tech: ['Python', 'MCP Protocol', 'DuckDuckGo', 'Groq', 'Sandbox'], icon: '🔌', color: '#00c9a7',
+    stats: { 'Tools': '6 AI-Powered', 'Protocol': 'MCP Standard', 'Clients': 'Claude & Any MCP' },
+    github: 'https://github.com/khaled24ao/mcp-server'
+  },
+  {
+    name: 'PageAI', desc: 'AI-powered Chrome extension that summarizes, translates, and answers questions about any webpage using Groq API. Works on any site without leaving the browser.',
+    tech: ['JavaScript', 'Chrome Extension', 'Groq API', 'Content Scripts'], icon: '📄', color: '#e040fb',
+    stats: { 'Platform': 'Chrome Extension', 'Features': 'Summarize & Q&A', 'API': 'Groq' },
+    github: 'https://github.com/khaled24ao/pageai'
+  },
+  {
+    name: 'Galaxy Portfolio', desc: 'GALAXY OS — Next-gen 3D interactive portfolio with cinematic space environment, realistic black hole, orbital rings, and AAA Cyberpunk HUD UI built with React Three Fiber.',
+    tech: ['React', 'Three.js', 'React Three Fiber', 'GLSL', 'Framer Motion'], icon: '🌌', color: '#00e5ff',
+    stats: { 'Engine': 'Three.js + R3F', 'Experience': 'Cinematic 3D', 'UI': 'Cyberpunk HUD' },
+    github: 'https://github.com/khaled24ao/galaxy-portfolio'
+  },
 ];
 
 const skills = [
-  { category:'Backend', icon:'⚙️', items:['Python','Flask','FastAPI','REST APIs','SQLAlchemy','JWT Auth'] },
-  { category:'AI & LLM', icon:'🧠', items:['LLaMA 3.1','Groq API','RAG','ChromaDB','Whisper','Prompt Eng.'] },
-  { category:'DevOps', icon:'🚀', items:['Docker','GitHub Actions','CI/CD','Linux','Nginx'] },
-  { category:'Frontend', icon:'🎨', items:['JavaScript','React','HTML/CSS','Three.js','Responsive'] },
-  { category:'Databases', icon:'🗄️', items:['SQLite','PostgreSQL','ChromaDB','Redis'] },
-  { category:'Tools', icon:'🔧', items:['Git','VS Code','Postman','pytest','Swagger'] },
+  { category: 'Backend', icon: '⚙️', items: ['Python', 'Flask', 'FastAPI', 'REST APIs', 'SQLAlchemy', 'JWT Auth'] },
+  { category: 'AI & LLM', icon: '🧠', items: ['LLaMA 3.1', 'Groq API', 'RAG', 'ChromaDB', 'Whisper', 'Prompt Eng.'] },
+  { category: 'DevOps', icon: '🚀', items: ['Docker', 'GitHub Actions', 'CI/CD', 'Linux', 'Nginx'] },
+  { category: 'Frontend', icon: '🎨', items: ['JavaScript', 'React', 'HTML/CSS', 'Three.js', 'Responsive'] },
+  { category: 'Databases', icon: '🗄️', items: ['SQLite', 'PostgreSQL', 'ChromaDB', 'Redis'] },
+  { category: 'Tools', icon: '🔧', items: ['Git', 'VS Code', 'Postman', 'pytest', 'Swagger'] },
 ];
 
 const contacts = [
-  { label:'GitHub', value:'github.com/khaled24ao', icon:'🔗', href:'https://github.com/khaled24ao' },
-  { label:'LinkedIn', value:'Khaled Mohamed', icon:'💼', href:'https://www.linkedin.com/in/khaled-mohamed-7a0242317' },
-  { label:'Email', value:'Get in touch', icon:'📧', href:'mailto:khaled@example.com' },
+  { label: 'GitHub', value: 'github.com/khaled24ao', icon: '🔗', href: 'https://github.com/khaled24ao' },
+  { label: 'LinkedIn', value: 'Khaled Mohamed', icon: '💼', href: 'https://www.linkedin.com/in/khaled-mohamed-7a0242317' },
+  { label: 'Email', value: 'Get in touch', icon: '📧', href: 'mailto:khaled@example.com' },
 ];
 
 const roles = ['AI Engineer', 'Backend Developer', 'LLM Integrator', 'RAG Architect', 'Python Developer'];
@@ -74,8 +112,8 @@ function Reveal({ children, className, delay = 0 }) {
 }
 
 /* ═══════ ICONS ═══════ */
-const GithubIcon = ({ s = 18 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>;
-const ArrowIcon = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17l9.2-9.2M17 17V7H7"/></svg>;
+const GithubIcon = ({ s = 18 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" /></svg>;
+const ArrowIcon = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17l9.2-9.2M17 17V7H7" /></svg>;
 
 /* ═══════ CURSOR GLOW ═══════ */
 function CursorGlow() {
@@ -90,56 +128,69 @@ function CursorGlow() {
   return <div ref={ref} className="cursor-glow" />;
 }
 
-/* ═══════ PARTICLES ═══════ */
-function ParticleField() {
-  const canvasRef = useRef(null);
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    let animId;
-    const particles = [];
-    const resize = () => { canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight; };
-    resize();
-    window.addEventListener('resize', resize);
-
-    for (let i = 0; i < 80; i++) {
-      particles.push({
-        x: Math.random() * canvas.width, y: Math.random() * canvas.height,
-        vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3,
-        r: Math.random() * 1.5 + 0.5, o: Math.random() * 0.5 + 0.1
-      });
-    }
-
-    const draw = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      for (const p of particles) {
-        p.x += p.vx; p.y += p.vy;
-        if (p.x < 0) p.x = canvas.width; if (p.x > canvas.width) p.x = 0;
-        if (p.y < 0) p.y = canvas.height; if (p.y > canvas.height) p.y = 0;
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(153, 69, 255, ${p.o})`; ctx.fill();
-      }
-      // Draw connections
-      for (let i = 0; i < particles.length; i++) {
-        for (let j = i + 1; j < particles.length; j++) {
-          const dx = particles[i].x - particles[j].x, dy = particles[i].y - particles[j].y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < 120) {
-            ctx.beginPath(); ctx.moveTo(particles[i].x, particles[i].y);
-            ctx.lineTo(particles[j].x, particles[j].y);
-            ctx.strokeStyle = `rgba(0, 229, 255, ${0.06 * (1 - dist / 120)})`;
-            ctx.lineWidth = 0.5; ctx.stroke();
-          }
-        }
-      }
-      animId = requestAnimationFrame(draw);
-    };
-    draw();
-    return () => { cancelAnimationFrame(animId); window.removeEventListener('resize', resize); };
-  }, []);
-  return <canvas ref={canvasRef} className="particle-canvas" />;
+/* ═══════ FLOATING ORBS ═══════ */
+function FloatingOrbs() {
+  return (
+    <div className="orbs">
+      <div className="orb orb-1" />
+      <div className="orb orb-2" />
+      <div className="orb orb-3" />
+      <div className="orb orb-4" />
+    </div>
+  );
 }
+
+/* ═══════ SPARKLES ═══════ */
+function Sparkles() {
+  const sparks = useMemo(() => [
+    { id:1, x:'12%', y:'18%', dur:'4s', delay:'0s',   size:3 },
+    { id:2, x:'87%', y:'12%', dur:'3s', delay:'-1s',  size:2 },
+    { id:3, x:'70%', y:'35%', dur:'5s', delay:'-2s',  size:4 },
+    { id:4, x:'25%', y:'72%', dur:'3.5s',delay:'-0.5s',size:2 },
+    { id:5, x:'55%', y:'60%', dur:'4.5s',delay:'-3s', size:3 },
+    { id:6, x:'92%', y:'78%', dur:'3s', delay:'-1.5s',size:2 },
+  ], []);
+  return (
+    <>
+      {sparks.map(s => (
+        <div key={s.id} className="sparkle" style={{
+          left:s.x, top:s.y,
+          width:s.size+'px', height:s.size+'px',
+          animationDuration: s.dur, animationDelay: s.delay
+        }} />
+      ))}
+    </>
+  );
+}
+
+/* ═══════ CSS PARTICLES ═══════ */
+function ParticleField() {
+  const particles = useMemo(() => Array.from({ length: 30 }, (_, i) => ({
+    id: i,
+    left: `${Math.random() * 100}%`,
+    size: Math.random() * 2 + 1,
+    drift: `${(Math.random() - 0.5) * 100}px`,
+    duration: Math.random() * 10 + 15 + 's',
+    delay: `-${Math.random() * 20}s`,
+    color: ['#00e5ff', '#9945ff', '#ff2d87'][Math.floor(Math.random() * 3)]
+  })), []);
+  
+  return (
+    <div className="particles">
+      {particles.map(p => (
+        <div key={p.id} className="particle" style={{
+          left: p.left,
+          width: p.size + 'px', height: p.size + 'px',
+          background: p.color,
+          animationDuration: p.duration,
+          animationDelay: p.delay
+        }} />
+      ))}
+    </div>
+  );
+}
+
+
 
 /* ═══════ PROJECT CARD WITH TILT + SPOTLIGHT ═══════ */
 function ProjectCard({ p, delay }) {
@@ -237,12 +288,12 @@ function Navbar() {
       <div className="container">
         <a href="#" className="nav-logo">KM</a>
         <ul className={`nav-links ${open ? 'open' : ''}`}>
-          {['About','Projects','Skills','Contact'].map(l => (
+          {['About', 'Projects', 'Skills', 'Contact'].map(l => (
             <li key={l}><a href={`#${l.toLowerCase()}`} onClick={() => setOpen(false)}>{l}</a></li>
           ))}
         </ul>
         <div className="nav-status"><span className="dot" />Open to work</div>
-        <button className="nav-toggle" onClick={() => setOpen(!open)} aria-label="Menu"><span/><span/><span/></button>
+        <button className="nav-toggle" onClick={() => setOpen(!open)} aria-label="Menu"><span /><span /><span /></button>
       </div>
     </nav>
   );
@@ -299,7 +350,7 @@ function AboutSection() {
           </Reveal>
           <Reveal delay={0.2}>
             <div className="stats-grid">
-              <AnimatedStat value="4+" label="Key Projects" />
+              <AnimatedStat value="19+" label="Key Projects" />
               <AnimatedStat value="Python" label="Primary Stack" />
               <AnimatedStat value="RAG" label="AI Specialty" />
               <AnimatedStat value="Docker" label="Containerized" />
@@ -394,6 +445,9 @@ export default function App() {
   const scaleX = useSpring(scrollYProgress, { stiffness: 200, damping: 50 });
   return (
     <>
+      <FloatingOrbs />
+      <Sparkles />
+      <ParticleField />
       <CursorGlow />
       <div className="noise" />
       <div className="vignette" />
